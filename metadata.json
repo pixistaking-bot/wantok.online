@@ -1,0 +1,6 @@
+{
+  "name": "Wantok - Connect with your Community",
+  "description": "Wantok is a full-featured social platform connecting friends, families, and communities with news feeds, stories, groups, marketplace, and messaging in an emerald green theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.matches('^[a-zA-Z0-9_-]{1,128}$');
+    }
+
+    // User Profile Validation
+    function isValidUser(data) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && (!('username' in data) || (data.username is string && data.username.size() <= 50))
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 2000000))
+        && (!('coverPhoto' in data) || (data.coverPhoto is string && data.coverPhoto.size() <= 2000000))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
+        && (!('workplace' in data) || (data.workplace is string && data.workplace.size() <= 200))
+        && (!('education' in data) || (data.education is string && data.education.size() <= 200))
+        && (!('relationship' in data) || (data.relationship is string && data.relationship.size() <= 100))
+        && (!('friendsCount' in data) || data.friendsCount is number)
+        && (!('followersCount' in data) || data.followersCount is number)
+        && (!('isOnline' in data) || data.isOnline is bool);
+    }
+
+    // Post Validation
+    function isValidPost(data) {
+      return data.authorId is string
+        && data.authorId.size() <= 128
+        && data.content is string
+        && data.content.size() <= 10000
+        && (!('privacy' in data) || (data.privacy in ['public', 'friends', 'only_me']))
+        && (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 100))
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 2000000))
+        && (!('images' in data) || (data.images is list && data.images.size() <= 10))
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 2000000))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && (!('gradientBg' in data) || (data.gradientBg is string && data.gradientBg.size() <= 500))
+        && (!('groupId' in data) || (data.groupId is string && data.groupId.size() <= 128))
+        && (!('groupName' in data) || (data.groupName is string && data.groupName.size() <= 100))
+        && (!('likesCount' in data) || data.likesCount is number)
+        && (!('commentsCount' in data) || data.commentsCount is number)
+        && (!('sharesCount' in data) || data.sharesCount is number);
+    }
+
+    // Safe updates to reactions/shares/comments count by any signed-in user
+    function isPostInteractionUpdate(incoming, existing) {
+      return isSignedIn()
+        && incoming.diff(existing).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'sharesCount', 'reactions', 'savedBy'])
+        && incoming.authorId == existing.authorId
+        && incoming.content == existing.content;
+    }
+
+    // Comment Validation
+    function isValidComment(data) {
+      return data.authorId is string
+        && data.authorId.size() <= 128
+        && data.postId is string
+        && data.postId.size() <= 128
+        && data.content is string
+        && data.content.size() <= 3000
+        && (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 100))
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 2000000))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2000000))
+        && (!('likesCount' in data) || data.likesCount is number);
+    }
+
+    function isCommentLikeUpdate(incoming, existing) {
+      return isSignedIn()
+        && incoming.diff(existing).affectedKeys().hasOnly(['likesCount', 'likedBy'])
+        && incoming.authorId == existing.authorId
+        && incoming.postId == existing.postId
+        && incoming.content == existing.content;
+    }
+
+    // Story Validation
+    function isValidStory(data) {
+      return data.authorId is string
+        && data.authorId.size() <= 128
+        && data.mediaUrl is string
+        && data.mediaUrl.size() <= 2000000
+        && (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 100))
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 2000000))
+        && (!('mediaType' in data) || (data.mediaType in ['image', 'video']))
+        && (!('textCaption' in data) || (data.textCaption is string && data.textCaption.size() <= 500));
+    }
+
+    // Marketplace Listing Validation
+    function isValidMarketplaceItem(data) {
+      return data.sellerId is string
+        && data.sellerId.size() <= 128
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 250
+        && data.price is number
+        && data.price >= 0
+        && data.category is string
+        && data.category.size() <= 100
+        && (!('currency' in data) || (data.currency is string && data.currency.size() <= 10))
+        && (!('condition' in data) || (data.condition is string && data.condition.size() <= 50))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 150))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2000000));
+    }
+
+    // Group Validation
+    function isValidGroup(data) {
+      return data.ownerId is string
+        && data.ownerId.size() <= 128
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 150
+        && data.category is string
+        && data.category.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
+        && (!('coverPhoto' in data) || (data.coverPhoto is string && data.coverPhoto.size() <= 2000000))
+        && (!('membersCount' in data) || data.membersCount is number)
+        && (!('isPrivate' in data) || data.isPrivate is bool);
+    }
+
+    function isGroupMembershipUpdate(incoming, existing) {
+      return isSignedIn()
+        && incoming.diff(existing).affectedKeys().hasOnly(['membersCount', 'members'])
+        && incoming.ownerId == existing.ownerId
+        && incoming.name == existing.name;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId);
+    }
+
+    // Posts Collection
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(postId)
+        && request.resource.data.authorId == request.auth.uid
+        && isValidPost(request.resource.data);
+      allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid && isValidPost(request.resource.data) && request.resource.data.authorId == resource.data.authorId)
+        || isPostInteractionUpdate(request.resource.data, resource.data);
+      allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+
+      // Nested Comments Subcollection
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn()
+          && isValidId(commentId)
+          && request.resource.data.authorId == request.auth.uid
+          && isValidComment(request.resource.data);
+        allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid && isValidComment(request.resource.data) && request.resource.data.authorId == resource.data.authorId)
+          || isCommentLikeUpdate(request.resource.data, resource.data);
+        allow delete: if isSignedIn() && (
+          resource.data.authorId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/posts/$(postId)) && get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid)
+        );
+      }
+    }
+
+    // Stories Collection
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(storyId)
+        && request.resource.data.authorId == request.auth.uid
+        && isValidStory(request.resource.data);
+      allow update: if isSignedIn()
+        && resource.data.authorId == request.auth.uid
+        && isValidStory(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    // Marketplace Collection
+    match /marketplace/{itemId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(itemId)
+        && request.resource.data.sellerId == request.auth.uid
+        && isValidMarketplaceItem(request.resource.data);
+      allow update: if isSignedIn()
+        && resource.data.sellerId == request.auth.uid
+        && isValidMarketplaceItem(request.resource.data)
+        && request.resource.data.sellerId == resource.data.sellerId;
+      allow delete: if isSignedIn() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // Groups Collection
+    match /groups/{groupId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(groupId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidGroup(request.resource.data);
+      allow update: if (isSignedIn() && resource.data.ownerId == request.auth.uid && isValidGroup(request.resource.data) && request.resource.data.ownerId == resource.data.ownerId)
+        || isGroupMembershipUpdate(request.resource.data, resource.data);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Connection testing doc
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+
+    // Catch-all Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile representation in Wantok",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "User unique identifier (UID)",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user",
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique username handle",
+          "maxLength": 50
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Profile photo URL"
+        },
+        "coverPhoto": {
+          "type": "string",
+          "description": "Cover background photo URL"
+        },
+        "bio": {
+          "type": "string",
+          "description": "User biography or status quote",
+          "maxLength": 500
+        },
+        "location": {
+          "type": "string",
+          "description": "City or province of the user",
+          "maxLength": 100
+        },
+        "workplace": {
+          "type": "string",
+          "description": "Workplace or occupation",
+          "maxLength": 150
+        },
+        "education": {
+          "type": "string",
+          "description": "School or university attended",
+          "maxLength": 150
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Relationship status",
+          "maxLength": 100
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "Human readable joined date"
+        },
+        "friendsCount": {
+          "type": "number",
+          "description": "Total friends count"
+        },
+        "followersCount": {
+          "type": "number",
+          "description": "Total followers count"
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether user is currently online"
+        }
+      },
+      "required": ["id", "name", "username"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social media post published on Wantok feed",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Post document ID",
+          "maxLength": 128
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the author",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of author",
+          "maxLength": 100
+        },
+        "authorAvatar": {
+          "type": "string",
+          "description": "Avatar of author"
+        },
+        "content": {
+          "type": "string",
+          "description": "Text body of the post",
+          "maxLength": 5000
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Human readable or ISO timestamp"
+        },
+        "privacy": {
+          "type": "string",
+          "enum": ["public", "friends", "only_me"],
+          "description": "Audience privacy visibility"
+        },
+        "images": {
+          "type": "array",
+          "description": "Attached media URLs"
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional attached video URL"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location check-in tag",
+          "maxLength": 100
+        },
+        "gradientBg": {
+          "type": "string",
+          "description": "Optional gradient color styling"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "Associated group ID if posted to a group",
+          "maxLength": 128
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Associated group name",
+          "maxLength": 100
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Total count of likes"
+        },
+        "commentsCount": {
+          "type": "number",
+          "description": "Total count of comments"
+        },
+        "sharesCount": {
+          "type": "number",
+          "description": "Total count of shares"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["authorId", "content", "privacy"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a post",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "postId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "authorAvatar": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "image": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "likesCount": {
+          "type": "number"
+        }
+      },
+      "required": ["authorId", "postId", "content"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Ephemeral 24hr story",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "authorAvatar": {
+          "type": "string"
+        },
+        "mediaUrl": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "textCaption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "required": ["authorId", "mediaUrl"]
+    },
+    "MarketplaceItem": {
+      "title": "MarketplaceItem",
+      "description": "Classified listing item for sale",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sellerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "price": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "condition": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "image": {
+          "type": "string"
+        },
+        "postedDate": {
+          "type": "string"
+        }
+      },
+      "required": ["sellerId", "title", "price", "category"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Community group",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "coverPhoto": {
+          "type": "string"
+        },
+        "membersCount": {
+          "type": "number"
+        },
+        "isPrivate": {
+          "type": "boolean"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["name", "category", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Public and community feed posts"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Comments attached to posts"
+    },
+    "/stories/{storyId}": {
+      "schema": "Story",
+      "description": "User stories"
+    },
+    "/marketplace/{itemId}": {
+      "schema": "MarketplaceItem",
+      "description": "Marketplace listings"
+    },
+    "/groups/{groupId}": {
+      "schema": "Group",
+      "description": "Community groups"
+    }
+  }
+}
