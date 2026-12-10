@@ -1,4 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 import {
   getFirestore,
   doc,
@@ -20,12 +21,27 @@ export const firebaseConfig = {
   projectId: "wantok-c34dc",
   storageBucket: "wantok-c34dc.firebasestorage.app",
   messagingSenderId: "623181621494",
-  appId: "1:623181621494:web:f39fecb1bdec15068864d7",
+  appId: "1:623181621494:web:645ba918c60a04aa8864d7",
+  measurementId: "G-TSSVY5C0CV",
   firestoreDatabaseId: "ai-studio-wantokconnectwit-0ccedca5-c79a-4657-b4a6-8d921f10756b",
 };
 
 // Initialize App (avoid duplicate initialization)
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+
+// Initialize Firebase Analytics safely in supported browser environments
+export let analytics: Analytics | null = null;
+if (typeof window !== 'undefined') {
+  isSupported()
+    .then((supported) => {
+      if (supported) {
+        analytics = getAnalytics(app);
+      }
+    })
+    .catch(() => {
+      // Analytics unsupported in current environment
+    });
+}
 
 // Initialize Firestore targeting the specific provisioned database
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
