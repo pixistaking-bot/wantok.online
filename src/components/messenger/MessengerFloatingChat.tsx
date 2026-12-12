@@ -51,7 +51,7 @@ const SingleChatBox: React.FC<SingleChatBoxProps> = ({ partner, onClose }) => {
     return (
       <div
         onClick={() => setIsMinimized(false)}
-        className="w-56 h-11 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-t-2xl shadow-xl px-3 flex items-center justify-between cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-750 transition-colors"
+        className="w-full sm:w-56 h-11 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-t-2xl shadow-xl px-3 flex items-center justify-between cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
       >
         <div className="flex items-center gap-2 min-w-0">
           <div className="relative shrink-0">
@@ -78,7 +78,7 @@ const SingleChatBox: React.FC<SingleChatBoxProps> = ({ partner, onClose }) => {
   }
 
   return (
-    <div className="w-80 h-96 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
+    <div className="w-full sm:w-80 h-[min(24rem,calc(100dvh-5rem))] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
       {/* Header */}
       <div className="p-2.5 bg-white dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -237,13 +237,19 @@ export const MessengerFloatingChat: React.FC = () => {
   if (activeChats.length === 0) return null;
 
   return (
-    <div className="fixed bottom-0 right-4 z-50 flex items-end gap-3 pointer-events-auto">
-      {activeChats.map(partner => (
-        <SingleChatBox
+    <div className="fixed bottom-0 left-2 right-2 sm:left-auto sm:right-4 z-50 flex items-end justify-end gap-3 pointer-events-none">
+      {activeChats.map((partner, idx) => (
+        <div
           key={partner.id}
-          partner={partner}
-          onClose={() => closeChat(partner.id)}
-        />
+          className={`pointer-events-auto w-full sm:w-auto ${
+            idx < activeChats.length - 1 ? 'hidden sm:block' : 'block'
+          }`}
+        >
+          <SingleChatBox
+            partner={partner}
+            onClose={() => closeChat(partner.id)}
+          />
+        </div>
       ))}
     </div>
   );

@@ -78,7 +78,7 @@ export const ProfileView: React.FC = () => {
                 <img
                   src={selectedProfile.avatar}
                   alt={selectedProfile.name}
-                  className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-4 border-white dark:border-zinc-900 shadow-xl bg-white"
+                  className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full object-cover border-4 border-white dark:border-zinc-900 shadow-xl bg-white dark:bg-zinc-900"
                 />
                 {isMe && (
                   <button
@@ -115,7 +115,7 @@ export const ProfileView: React.FC = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-center gap-2.5 pb-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 pb-2">
               {isMe ? (
                 <>
                   <button

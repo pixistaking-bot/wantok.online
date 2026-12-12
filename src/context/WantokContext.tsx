@@ -50,6 +50,7 @@ export interface WantokContextType {
   notifications: Notification[];
   unreadNotifsCount: number;
   theme: 'light' | 'dark';
+  themeMode: 'auto' | 'light' | 'dark';
   toggleTheme: () => void;
   activeTab: MainTab;
   setActiveTab: (tab: MainTab) => void;
@@ -134,22 +135,53 @@ export interface WantokContextType {
 const WantokContext = createContext<WantokContextType | undefined>(undefined);
 
 export const WantokProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Theme state
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('wantok_theme') as 'light' | 'dark') || 'light';
+  // Theme state with automatic OS preference detection ('auto' | 'light' | 'dark')
+  const [themeMode, setThemeMode] = useState<'auto' | 'light' | 'dark'>(() => {
+    const savedMode = localStorage.getItem('wantok_theme_mode');
+    if (savedMode === 'auto' || savedMode === 'light' || savedMode === 'dark') {
+      return savedMode;
+    }
+    return 'auto';
+  });
+
+  const [systemDark, setSystemDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setSystemDark(event.matches);
+    };
+    setSystemDark(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  const theme: 'light' | 'dark' = themeMode === 'auto' ? (systemDark ? 'dark' : 'light') : themeMode;
+
+  useEffect(() => {
+    localStorage.setItem('wantok_theme_mode', themeMode);
     localStorage.setItem('wantok_theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, [theme]);
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'dark' ? '#09090b' : '#f4f4f5');
+    }
+  }, [theme, themeMode]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+    setThemeMode(prev => {
+      if (prev === 'auto') return 'light';
+      if (prev === 'light') return 'dark';
+      return 'auto';
+    });
   };
 
   // Firebase Auth and Connection State
@@ -1075,6 +1107,7 @@ export const WantokProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         notifications,
         unreadNotifsCount,
         theme,
+        themeMode,
         toggleTheme,
         activeTab,
         setActiveTab,

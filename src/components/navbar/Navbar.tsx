@@ -37,6 +37,7 @@ export const Navbar: React.FC = () => {
     searchQuery,
     setSearchQuery,
     theme,
+    themeMode,
     toggleTheme,
     unreadNotifsCount,
     notifications,
@@ -87,111 +88,130 @@ export const Navbar: React.FC = () => {
     { id: 'friends', label: 'Friends', icon: UserCheck },
   ];
 
+  const mobileNavItems: { id: MainTab; label: string; icon: React.ElementType }[] = [
+    ...navItems,
+    { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 h-14 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 shadow-xs px-3 sm:px-4 flex items-center justify-between transition-colors">
-      {/* LEFT SECTION: Logo & Search */}
-      <div className="flex items-center gap-2 lg:gap-3 shrink-0">
-        <button
-          onClick={() => {
-            setActiveTab('feed');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="flex items-center gap-2 group cursor-pointer"
-          title="Wantok Home"
-        >
-          <div className="w-10 h-10 rounded-full bg-linear-to-tr from-emerald-700 via-emerald-600 to-teal-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-            <span className="text-white font-black text-2xl tracking-tighter select-none">W</span>
-          </div>
-          <span className="hidden xl:inline-block font-extrabold text-2xl tracking-tight text-emerald-700 dark:text-emerald-400">
-            wantok
-          </span>
-        </button>
-
-        {/* Search Bar */}
-        <div className="relative">
-          <div
-            className={`flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 rounded-full px-3 py-2 h-10 transition-all ${
-              isSearchOpen ? 'w-64 sm:w-80 shadow-md ring-2 ring-emerald-500/50' : 'w-10 sm:w-60'
-            }`}
-          >
-            <Search className="w-4 h-4 text-zinc-500 shrink-0" />
-            <input
-              type="text"
-              placeholder="Search Wantok..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              onFocus={() => setIsSearchOpen(true)}
-              onBlur={() => !searchQuery && setIsSearchOpen(false)}
-              className="bg-transparent border-none outline-hidden text-sm w-full text-zinc-800 dark:text-zinc-100 placeholder-zinc-500 hidden sm:block"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* CENTER SECTION: Main Navigation Tabs (Desktop) */}
-      <nav className="flex items-center h-full max-w-2xl flex-1 justify-center px-1 sm:px-6">
-        <div className="flex items-center h-full gap-1 sm:gap-2 md:gap-4 w-full max-w-lg justify-around">
-          {navItems.map(item => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`relative flex items-center justify-center h-full px-4 sm:px-6 rounded-lg cursor-pointer transition-all ${
-                  isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-                    : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
-                }`}
-                title={item.label}
-              >
-                <Icon className={`w-6 h-6 transition-transform ${isActive ? 'scale-110' : ''}`} />
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-600 dark:bg-emerald-500 rounded-t-full shadow-xs" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* RIGHT SECTION: Quick Actions, Messenger, Notifications, Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Create Grid Menu */}
-        <div className="relative" ref={menuRef}>
+    <header className="sticky top-0 z-40 w-full bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 shadow-xs transition-colors">
+      <div className="h-14 px-2.5 sm:px-4 flex items-center justify-between gap-2 w-full">
+        {/* LEFT SECTION: Logo & Search */}
+        <div className="flex items-center gap-2 lg:gap-3 shrink-0 min-w-0">
           <button
             onClick={() => {
-              setIsMenuOpen(!isMenuOpen);
-              setIsMessengerOpen(false);
-              setIsNotifsOpen(false);
-              setIsProfileMenuOpen(false);
+              setActiveTab('feed');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-              isMenuOpen
-                ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-            }`}
-            title="Create Menu"
+            className="flex items-center gap-2 group cursor-pointer shrink-0"
+            title="Wantok Home"
           >
-            <Grid className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-linear-to-tr from-emerald-700 via-emerald-600 to-teal-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+              <span className="text-white font-black text-xl sm:text-2xl tracking-tighter select-none">W</span>
+            </div>
+            <span className="hidden xl:inline-block font-extrabold text-2xl tracking-tight text-emerald-700 dark:text-emerald-400">
+              wantok
+            </span>
           </button>
 
-          {isMenuOpen && (
-            <div className="absolute right-0 top-12 w-72 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl py-3 px-3 z-50 text-left animate-in fade-in slide-in-from-top-2 duration-150">
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 px-2 pb-2 border-b border-zinc-100 dark:border-zinc-800">
-                Create
-              </h3>
+          {/* Desktop/Tablet Search Input */}
+          <div className="hidden sm:block relative">
+            <div
+              className={`flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 rounded-full px-3 py-2 h-10 transition-all ${
+                isSearchOpen ? 'sm:w-64 md:w-72 lg:w-80 shadow-md ring-2 ring-emerald-500/50' : 'sm:w-44 md:w-56 lg:w-60'
+              }`}
+            >
+              <Search className="w-4 h-4 text-zinc-500 shrink-0" />
+              <input
+                type="text"
+                placeholder="Search Wantok..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                onFocus={() => setIsSearchOpen(true)}
+                onBlur={() => !searchQuery && setIsSearchOpen(false)}
+                className="bg-transparent border-none outline-hidden text-sm w-full text-zinc-800 dark:text-zinc-100 placeholder-zinc-500"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Search Toggle Button */}
+          <button
+            onClick={() => setIsSearchOpen(prev => !prev)}
+            className={`sm:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              isSearchOpen || searchQuery
+                ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+            }`}
+            title="Search Wantok"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* CENTER SECTION: Main Navigation Tabs (Tablet & Desktop >= md) */}
+        <nav className="hidden md:flex items-center h-full max-w-2xl flex-1 justify-center px-2 lg:px-6 min-w-0">
+          <div className="flex items-center h-full gap-1 lg:gap-3 w-full max-w-lg justify-around">
+            {navItems.map(item => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`relative flex items-center justify-center h-full px-3 lg:px-6 rounded-lg cursor-pointer transition-all ${
+                    isActive
+                      ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                      : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+                  }`}
+                  title={item.label}
+                >
+                  <Icon className={`w-6 h-6 transition-transform ${isActive ? 'scale-110' : ''}`} />
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-600 dark:bg-emerald-500 rounded-t-full shadow-xs" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* RIGHT SECTION: Quick Actions, Messenger, Notifications, Profile */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Create Grid Menu */}
+          <div className="relative" ref={menuRef}>
+            <button
+              onClick={() => {
+                setIsMenuOpen(!isMenuOpen);
+                setIsMessengerOpen(false);
+                setIsNotifsOpen(false);
+                setIsProfileMenuOpen(false);
+              }}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+                isMenuOpen
+                  ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+              }`}
+              title="Create Menu"
+            >
+              <Grid className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            {isMenuOpen && (
+              <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-15 sm:top-12 sm:w-72 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl py-3 px-3 z-50 text-left animate-in fade-in slide-in-from-top-2 duration-150">
+                <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 px-2 pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                  Create
+                </h3>
               <div className="mt-2 space-y-1">
                 <button
                   onClick={() => {
@@ -270,19 +290,19 @@ export const Navbar: React.FC = () => {
               setIsNotifsOpen(false);
               setIsProfileMenuOpen(false);
             }}
-            className={`w-10 h-10 rounded-full flex items-center justify-center relative cursor-pointer transition-colors ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center relative cursor-pointer transition-colors ${
               isMessengerOpen
                 ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
                 : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
             }`}
             title="Messenger"
           >
-            <MessageCircle className="w-5 h-5" />
+            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
             <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-zinc-900 rounded-full" />
           </button>
 
           {isMessengerOpen && (
-            <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-15 sm:top-12 sm:w-80 md:w-96 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800 px-2">
                 <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Chats</h3>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
@@ -335,14 +355,14 @@ export const Navbar: React.FC = () => {
               setIsMessengerOpen(false);
               setIsProfileMenuOpen(false);
             }}
-            className={`w-10 h-10 rounded-full flex items-center justify-center relative cursor-pointer transition-colors ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center relative cursor-pointer transition-colors ${
               isNotifsOpen
                 ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
                 : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
             }`}
             title="Notifications"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
             {unreadNotifsCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white dark:border-zinc-900 animate-pulse">
                 {unreadNotifsCount}
@@ -351,7 +371,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           {isNotifsOpen && (
-            <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-15 sm:top-12 sm:w-80 md:w-96 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800 px-2">
                 <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Notifications</h3>
                 {unreadNotifsCount > 0 && (
@@ -421,7 +441,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           {isProfileMenuOpen && (
-            <div className="absolute right-0 top-12 w-80 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-15 sm:top-12 sm:w-80 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl py-3 px-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               {/* Profile Card button */}
               <button
                 onClick={() => {
@@ -522,7 +542,11 @@ export const Navbar: React.FC = () => {
                   <span>Display Mode</span>
                 </div>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
-                  {theme === 'dark' ? 'Dark' : 'Light'}
+                  {themeMode === 'auto'
+                    ? `Auto (${theme === 'dark' ? 'Dark' : 'Light'})`
+                    : theme === 'dark'
+                    ? 'Dark'
+                    : 'Light'}
                 </span>
               </button>
 
@@ -558,6 +582,61 @@ export const Navbar: React.FC = () => {
           )}
         </div>
       </div>
+      </div>
+
+      {/* Expandable Mobile Search Row */}
+      {isSearchOpen && (
+        <div className="sm:hidden px-3 pb-2.5 pt-1 border-t border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 rounded-full px-3 py-2">
+            <Search className="w-4 h-4 text-zinc-500 shrink-0" />
+            <input
+              type="text"
+              autoFocus
+              placeholder="Search Wantok..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="bg-transparent border-none outline-hidden text-sm w-full text-zinc-800 dark:text-zinc-100 placeholder-zinc-500"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile & Small-Tablet Navigation Row (< md) */}
+      <nav className="md:hidden flex items-center justify-around border-t border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 h-11 px-1">
+        {mobileNavItems.map(item => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => {
+                setActiveTab(item.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`relative flex-1 flex items-center justify-center h-full cursor-pointer transition-colors ${
+                isActive
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+              }`}
+              title={item.label}
+              aria-label={item.label}
+            >
+              <Icon className="w-5 h-5" />
+              {isActive && (
+                <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-emerald-600 dark:bg-emerald-400 rounded-t-full" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 };

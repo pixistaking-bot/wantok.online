@@ -73,7 +73,7 @@ export const WatchView: React.FC = () => {
   return (
     <div className="w-full max-w-3xl mx-auto py-6 px-3 sm:px-4">
       {/* Watch Header Tabs */}
-      <div className="flex items-center justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-zinc-200 dark:border-zinc-800">
         <div>
           <h1 className="text-2xl font-black text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
             Wantok <span className="text-emerald-600 dark:text-emerald-400">Watch</span>
@@ -81,7 +81,7 @@ export const WatchView: React.FC = () => {
           <p className="text-xs text-zinc-500">Discover videos, live streams, and community stories</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold cursor-pointer shadow-xs">
             <Flame className="w-3.5 h-3.5" />
             <span>Trending</span>

@@ -232,7 +232,7 @@ export const CreatorDashboard: React.FC = () => {
 
         {/* TIME RANGE SELECTOR */}
         <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-2xl w-fit">
+          <div className="flex flex-wrap items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-2xl w-full sm:w-fit">
             {(
               [
                 { id: 'today', label: 'Today (Live)' },
@@ -247,7 +247,7 @@ export const CreatorDashboard: React.FC = () => {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   timeRange === tab.id
                     ? 'bg-white dark:bg-zinc-700 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
                 {tab.label}
@@ -255,12 +255,12 @@ export const CreatorDashboard: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
-            <Clock className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span>Updates in real-time every 5 seconds</span>
             <button
               onClick={handleSimulateNewInteraction}
-              className="ml-2 text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
+              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
             >
               <Zap className="w-3 h-3" />
               <span>Simulate Interaction</span>

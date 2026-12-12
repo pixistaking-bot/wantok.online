@@ -48,7 +48,7 @@ export const MarketplaceView: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-zinc-200 dark:border-zinc-800">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100">
               Wantok <span className="text-emerald-600 dark:text-emerald-400">Marketplace</span>
             </h1>
@@ -57,14 +57,14 @@ export const MarketplaceView: React.FC = () => {
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-1">
-            <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span>Port Moresby & National Shipping · Within 100 km</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           {/* Search bar inside marketplace */}
-          <div className="relative flex-1 md:w-64">
+          <div className="relative flex-1 min-w-[180px] md:w-64">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
